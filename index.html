@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>咩姐我错了</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  /* 光晕背景 */
+  .aurora {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .aurora-1 {
+    width: 300px; height: 300px;
+    background: rgba(255, 154, 139, 0.25);
+    top: -80px; left: -60px;
+    animation: floatAurora 8s ease-in-out infinite;
+  }
+  .aurora-2 {
+    width: 250px; height: 250px;
+    background: rgba(139, 180, 255, 0.2);
+    bottom: -60px; right: -50px;
+    animation: floatAurora 10s ease-in-out infinite reverse;
+  }
+  .aurora-3 {
+    width: 200px; height: 200px;
+    background: rgba(255, 200, 150, 0.2);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: floatAurora 12s ease-in-out infinite;
+  }
+
+  @keyframes floatAurora {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(30px, -20px); }
+    66% { transform: translate(-20px, 30px); }
+  }
+
+  /* 浮动粒子 */
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) translateX(40px); opacity: 0; }
+  }
+
+  /* 主卡片 */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 40px 32px 36px;
+    text-align: center;
+    animation: cardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* emoji */
+  .icon-row {
+    margin-bottom: 16px;
+  }
+  .icon-row span {
+    font-size: 48px;
+    display: inline-block;
+    animation: gentleBounce 2s ease-in-out infinite;
+  }
+  .icon-row span:nth-child(2) { animation-delay: 0.2s; }
+  .icon-row span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes gentleBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* 标题 */
+  .title {
+    font-size: 40px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff9a8b, #ff6a88, #ff99ac);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    letter-spacing: 4px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 6px;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+
+  /* 分割线 */
+  .divider {
+    width: 48px;
+    height: 3px;
+    background: linear-gradient(90deg, #ff6a88, #ff99ac);
+    border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+
+  /* 正文 */
+  .body-text {
+    font-size: 15px;
+    line-height: 2.2;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 1px;
+  }
+  .body-text em {
+    font-style: normal;
+    font-weight: 700;
+    color: #ff9a8b;
+  }
+  .body-text .big {
+    font-size: 1.3em;
+    font-weight: 800;
+  }
+
+  /* 署名 */
+  .signature {
+    margin-top: 28px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 3px;
+  }
+  .signature-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 2px;
+  }
+
+  /* 底部状态 */
+  .status-bar {
+    margin-top: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* 按钮区域 */
+  .btn-row {
+    margin-top: 24px;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    position: relative;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .btn-forgive {
+    background: linear-gradient(135deg, #ff6a88, #ff99ac);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,106,136,0.3);
+    position: relative;
+    z-index: 2;
+  }
+  .btn-forgive:active {
+    transform: scale(0.95);
+  }
+
+  .btn-not {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+    z-index: 1;
+  }
+  .btn-not:active {
+    background: rgba(255,255,255,0.14);
+  }
+
+  /* 提示文案 */
+  .hint-text {
+    margin-top: 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    min-height: 20px;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+
+  /* 响应式 */
+  @media screen and (max-width: 414px) {
+    body { padding: 16px; }
+    .card { padding: 32px 20px 28px; border-radius: 20px; }
+    .title { font-size: 34px; }
+    .body-text { font-size: 14px; line-height: 2; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora aurora-1"></div>
+<div class="aurora aurora-2"></div>
+<div class="aurora aurora-3"></div>
+<div class="particles" id="particles"></div>
+
+<main class="card">
+  <div class="icon-row">
+    <span>🥺</span>
+    <span>🙏</span>
+    <span>💛</span>
+  </div>
+
+  <h1 class="title">咩姐我错了</h1>
+  <p class="subtitle">A Sincere Apology</p>
+
+  <div class="divider"></div>
+
+  <p class="body-text">
+    致我最尊敬的<em>咩姐</em>：<br><br>
+    我，<em>陈浩铭</em>，<br>
+    在此郑重向您道歉。<br><br>
+    是我<em class="big">错了</em>，<br>
+    错在不够懂事，<br>
+    错在惹你生气。<br><br>
+    你是我最珍惜的<em>姐姐</em>，<br>
+    虽然我们没有血缘关系，<br>
+    但在我心里，<br>
+    你就是我<em>亲姐</em>一样的存在。<br><br>
+    咩姐，<em>大人有大量</em>，<br>
+    再给我这个弟弟一次机会吧。
+  </p>
+
+  <p class="signature">—— 陈浩铭 敬上</p>
+  <p class="signature-sub">被道歉人：咩姐 · 认的姐弟</p>
+
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    等待原谅中…
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-forgive" id="btnForgive">🙏 原谅我吧</button>
+    <button class="btn btn-not" id="btnNot">💢 坚决不原谅</button>
+  </div>
+  <p class="hint-text" id="hintText"></p>
+</main>
+
+<script>
+// 浮动粒子
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    const size = Math.random() * 4 + 2;
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.left = Math.random() * 100 + '%';
+    dot.style.bottom = -(Math.random() * 60 + 10) + 'px';
+    dot.style.animationDuration = (Math.random() * 10 + 10) + 's';
+    dot.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(dot);
+  }
+})();
+
+// 互动按钮
+(function() {
+  const btnForgive = document.getElementById('btnForgive');
+  const btnNot = document.getElementById('btnNot');
+  const hintText = document.getElementById('hintText');
+  const statusBar = document.querySelector('.status-bar');
+
+  let notClickCount = 0;
+  let forgiveLocked = true;
+
+  const notReplies = [
+    '🤔 你再好好想想？',
+    '😤 哼，没那么容易！',
+    '😏 这就想让我原谅你？',
+    '🙄 你连"原谅我吧"都点不到…',
+    '😤 再给你一次机会！',
+    '🥺 真的知道错了吗？',
+    '😠 不够诚恳！',
+    '🤨 我觉得你还能再真诚一点',
+    '😩 你倒是点那个"原谅我吧"啊',
+    '😅 算了…你去试试那个按钮吧',
+  ];
+
+  const forgiveReplies = [
+    '🥹 真的吗？你愿意原谅我了？',
+    '😭 太感动了…谢谢咩姐！',
+    '💛 咩姐最好了！',
+    '🎉 我保证以后再也不惹你生气了！',
+    '😤💪 以后我就是你最乖的弟弟！',
+  ];
+
+  function moveForgiveBtn(e) {
+    if (!forgiveLocked) return;
+
+    const btn = btnForgive;
+    const btnRow = btn.parentElement;
+    const rowRect = btnRow.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+
+    // 随机移动范围
+    const maxX = rowRect.width - btnRect.width;
+    const maxY = 80; // 允许上下浮动
+    const randomX = Math.random() * maxX - maxX / 2;
+    const randomY = Math.random() * maxY - maxY / 2;
+
+    btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    btn.style.transition = 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  }
+
+  // 鼠标靠近就跑
+  btnForgive.addEventListener('mouseenter', function(e) {
+    moveForgiveBtn(e);
+  });
+
+  // 每次移动鼠标到按钮附近也跑
+  btnForgive.addEventListener('mousemove', function(e) {
+    if (forgiveLocked && Math.random() < 0.3) {
+      moveForgiveBtn(e);
+    }
+  });
+
+  // 手机端：点击"原谅我吧"时跑掉（前几次）
+  btnForgive.addEventListener('click', function(e) {
+    if (forgiveLocked) {
+      e.preventDefault();
+      moveForgiveBtn(e);
+      hintText.textContent = '😏 点不到吧？试试那个"不原谅"~';
+      hintText.style.color = 'rgba(255,255,255,0.55)';
+    }
+  });
+
+  // 手机端触摸也跑
+  btnForgive.addEventListener('touchstart', function(e) {
+    if (forgiveLocked) {
+      e.preventDefault();
+      moveForgiveBtn(e);
+      hintText.textContent = '😏 跑得快吧？试试旁边那个按钮~';
+      hintText.style.color = 'rgba(255,255,255,0.55)';
+    }
+  }, { passive: false });
+
+  // 点击"坚决不原谅"
+  btnNot.addEventListener('click', function() {
+    notClickCount++;
+
+    if (notClickCount >= 8) {
+      // 解锁原谅按钮
+      forgiveLocked = false;
+      btnForgive.style.transform = 'translate(0, 0)';
+      btnForgive.style.transition = 'transform 0.3s ease';
+      btnForgive.style.background = 'linear-gradient(135deg, #4ade80, #22c55e)';
+      btnForgive.style.boxShadow = '0 4px 24px rgba(74,222,128,0.5)';
+      btnForgive.textContent = '💛 原谅你了';
+      hintText.textContent = '🎉 原谅按钮解锁了！快点击它吧~';
+      hintText.style.color = '#4ade80';
+      statusBar.innerHTML = '<span class="status-dot" style="background:#facc15;"></span> 原谅按钮已解锁！';
+      return;
+    }
+
+    if (notClickCount >= 5) {
+      hintText.textContent = '😅 你手不酸吗…都点' + notClickCount + '次了…';
+      hintText.style.color = 'rgba(255,255,255,0.6)';
+      return;
+    }
+
+    hintText.textContent = notReplies[notClickCount - 1];
+    hintText.style.color = 'rgba(255,255,255,0.5)';
+  });
+
+  // 原谅按钮解锁后点击
+  btnForgive.addEventListener('click', function(e) {
+    if (forgiveLocked) return; // 由上面的handler处理
+  });
+
+  // 用pointer事件覆盖，解锁后可以正常点击
+  btnForgive.addEventListener('pointerdown', function(e) {
+    if (!forgiveLocked) {
+      // 原谅成功！
+      const randomReply = forgiveReplies[Math.floor(Math.random() * forgiveReplies.length)];
+      hintText.textContent = randomReply;
+      hintText.style.color = '#4ade80';
+      hintText.style.fontSize = '15px';
+      statusBar.innerHTML = '<span class="status-dot" style="background:#4ade80;"></span> ✅ 已原谅 — 恭喜陈浩铭获得赦免！';
+      btnForgive.style.pointerEvents = 'none';
+      btnForgive.style.opacity = '0.7';
+      btnForgive.textContent = '✅ 已被原谅';
+      btnNot.style.display = 'none';
+
+      // 撒花效果
+      spawnConfetti();
+    }
+  });
+})();
+
+// 撒花
+function spawnConfetti() {
+  const emojis = ['🎉', '🎊', '💛', '✨', '🥳', '💐', '🎀', '💝', '🌸', '🌟'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.cssText = `
+        position: fixed;
+        top: -40px;
+        left: ${Math.random() * 100}%;
+        font-size: ${Math.random() * 24 + 16}px;
+        pointer-events: none;
+        z-index: 999;
+        animation: confettiFall ${Math.random() * 2 + 2}s ease-in forwards;
+      `;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }, i * 50);
+  }
+}
+
+// 撒花动画
+const confettiStyle = document.createElement('style');
+confettiStyle.textContent = `
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(${360 + Math.random() * 720}deg) scale(0.3); opacity: 0; }
+  }
+`;
+document.head.appendChild(confettiStyle);
+</script>
+
+</body>
+</html>
